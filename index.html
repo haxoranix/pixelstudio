@@ -3,7 +3,107 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pixel Studio - Pixel Art & Text Generator</title>
+<title>Free Pixel Art Logo Maker & Text Generator | Pixel Studio</title>
+<meta name="description" content="Turn any text into a pixel art logo in seconds. Free online pixel art maker with 7 fonts, 10 pixel styles, drawing tools and transparent PNG and SVG export.">
+<meta name="keywords" content="pixel art logo maker, pixel text generator, text to pixel art, pixel art generator, pixel font generator, 8-bit text generator, retro pixel logo, dot matrix text generator, pixel art maker online, pixel art editor, transparent PNG pixel art, SVG pixel art">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Haxoranix">
+<meta name="theme-color" content="#101114">
+<link rel="canonical" href="https://pixelartlogo.vercel.app/">
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pixel Studio">
+<meta property="og:title" content="Free Pixel Art Logo Maker & Text Generator | Pixel Studio">
+<meta property="og:description" content="Type your text, pick a pixel style and download a transparent PNG or SVG pixel art logo. Free, no sign up, runs in your browser.">
+<meta property="og:url" content="https://pixelartlogo.vercel.app/">
+<meta property="og:image" content="https://pixelartlogo.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pixel Studio, a free pixel art logo maker and text generator">
+<meta property="og:locale" content="en_US">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@haxoranix">
+<meta name="twitter:creator" content="@haxoranix">
+<meta name="twitter:title" content="Free Pixel Art Logo Maker & Text Generator | Pixel Studio">
+<meta name="twitter:description" content="Type your text, pick a pixel style and download a transparent PNG or SVG pixel art logo. Free, no sign up.">
+<meta name="twitter:image" content="https://pixelartlogo.vercel.app/og-image.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://pixelartlogo.vercel.app/#app",
+      "name": "Pixel Studio",
+      "alternateName": ["Pixel Art Logo Maker", "Pixel Text Generator"],
+      "url": "https://pixelartlogo.vercel.app/",
+      "description": "Free online pixel art logo maker and text to pixel art generator with 7 fonts, 10 pixel styles, drawing tools and transparent PNG and SVG export.",
+      "image": "https://pixelartlogo.vercel.app/og-image.png",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript and HTML5 Canvas",
+      "isAccessibleForFree": true,
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "featureList": [
+        "Text to pixel art conversion",
+        "7 font styles and 5 pixel density levels",
+        "10 pixel shapes including square, rounded, dot matrix, diamond, hexagon, octagon and ring",
+        "Pencil, eraser, flood fill and color picker tools",
+        "Grids up to 128 x 128 cells",
+        "Transparent PNG export up to 64 px per cell",
+        "Scalable SVG export",
+        "Crop transparent edges"
+      ],
+      "author": { "@type": "Person", "name": "Haxoranix", "url": "https://x.com/haxoranix" },
+      "publisher": { "@type": "Organization", "name": "Hostcode", "url": "https://hostcodelab.com" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://pixelartlogo.vercel.app/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Pixel Studio free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Pixel Studio is free to use with no sign up, no watermark and no download limits." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I turn text into pixel art?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Type your text in the Text to Pixel Art box, choose a font style and pixel density, then click Generate Pixel Text. You can then edit the result with the drawing tools and download it as PNG or SVG." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I download a pixel art logo with a transparent background?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Both PNG and SVG exports have transparent backgrounds, and grid lines are never included. Turn on Crop transparent edges to remove empty space around your design." }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I export PNG or SVG?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Use SVG when you need a logo that scales to any size without blurring, such as for print or websites. Use PNG for social media, games, chat apps and anywhere that needs a regular image file. PNG resolution can be set from 1 to 64 pixels per cell." }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my designs uploaded to a server?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Pixel Studio runs entirely in your browser. Your text and artwork are processed on your device and are not sent anywhere." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Pixel Studio work on mobile?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The editor adapts to phones and tablets, and you can draw on the canvas with touch." }
+        }
+      ]
+    }
+  ]
+}
+</script>
 
 <style>
 :root {
@@ -31,11 +131,151 @@ body {
     background: var(--bg);
     color: var(--text);
     font: 14px/1.5 system-ui, sans-serif;
+}
+
+/* Editor fills the first screen; guide and footer follow below */
+
+.app {
     height: 100vh;
     height: 100dvh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+}
+
+.brand {
+    display: block;
+}
+
+.tagline {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--muted);
+}
+
+.guide-link {
+    color: var(--muted);
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.guide-link:hover {
+    color: var(--accent);
+}
+
+/* Guide content */
+
+.seo {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 56px 24px 40px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #d4d6dc;
+}
+
+.seo h2 {
+    font-size: 24px;
+    color: var(--text);
+    text-transform: none;
+    letter-spacing: -.4px;
+    margin: 40px 0 12px;
+}
+
+.seo h2:first-child {
+    margin-top: 0;
+}
+
+.seo h3 {
+    font-size: 17px;
+    color: var(--text);
+    margin: 24px 0 6px;
+}
+
+.seo p,
+.seo li {
+    margin: 0 0 10px;
+}
+
+.seo ul,
+.seo ol {
+    padding-left: 22px;
+    margin: 0 0 14px;
+}
+
+.seo strong {
+    color: var(--text);
+}
+
+.seo kbd {
+    background: #24272e;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 12px;
+}
+
+.style-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 4px 20px;
+    padding: 0;
+    list-style: none;
+}
+
+.seo details {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+}
+
+.seo summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.seo details p {
+    margin: 10px 0 0;
+}
+
+.cta {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 10px 18px;
+    border-radius: 7px;
+    background: var(--accent);
+    color: #17200b;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* Site footer */
+
+.site-footer {
+    border-top: 1px solid var(--border);
+    padding: 22px 24px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.site-footer a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.site-footer a:hover {
+    text-decoration: underline;
+}
+
+.site-footer .sep {
+    margin: 0 8px;
+    opacity: .5;
 }
 
 button,
@@ -320,10 +560,18 @@ input[type="color"] {
 
 @media (max-width: 760px) {
 
-    body {
+    .app {
         height: auto;
         min-height: 100dvh;
-        overflow: auto;
+        overflow: visible;
+    }
+
+    .seo {
+        padding: 36px 16px 28px;
+    }
+
+    .seo h2 {
+        font-size: 20px;
     }
 
     header {
@@ -380,15 +628,19 @@ input[type="color"] {
 
 <body>
 
+<div class="app">
+
 <header>
     <div>
-        <h1>Pixel Studio</h1>
-        <div class="muted">
-            Pixel Art Editor & Text Generator
-        </div>
+        <h1>
+            <span class="brand">Pixel Studio</span>
+            <span class="tagline">Pixel Art Logo Maker & Text Generator</span>
+        </h1>
     </div>
 
     <div class="toolbar">
+        <a class="guide-link" href="#guide">How it works</a>
+
         <button id="downloadSvg">
             Download SVG
         </button>
@@ -659,6 +911,165 @@ input[type="color"] {
 </div>
 
 </main>
+
+</div>
+
+<!-- Guide content -->
+
+<article class="seo" id="guide">
+
+    <h2>Free Pixel Art Logo Maker and Text to Pixel Art Generator</h2>
+
+    <p>
+        Pixel Studio turns any word, name or brand into a crisp pixel art logo
+        in seconds. Type your text, pick a font and pixel density, choose from
+        10 pixel styles, then download a transparent PNG or a scalable SVG.
+        It works right in your browser with no sign up, no watermark and
+        nothing to install.
+    </p>
+
+    <p>
+        Use it as a pixel text generator for retro 8-bit titles, a dot matrix
+        text maker for LED style signs, or a full pixel art editor to hand
+        draw icons and sprites on a grid of up to 128 x 128 cells.
+    </p>
+
+    <a class="cta" href="#">Start making pixel art</a>
+
+    <h2>How to make a pixel art logo</h2>
+
+    <ol>
+        <li>
+            <strong>Type your text.</strong>
+            Enter a name, word or short phrase (up to 60 characters) in the
+            Text to Pixel Art box.
+        </li>
+        <li>
+            <strong>Pick a font and pixel density.</strong>
+            Choose from Bold Sans, Regular Sans, Bold Monospace, Regular
+            Monospace, Bold Serif, Italic Serif or Heavy Display. Lower density
+            gives chunky 8-bit letters; higher density keeps more detail.
+        </li>
+        <li>
+            <strong>Generate and explore variations.</strong>
+            Click Generate Pixel Text, or press Next Text Variation to cycle
+            through 8 ready-made font and density combinations.
+        </li>
+        <li>
+            <strong>Choose a pixel style and color.</strong>
+            Switch between square, rounded, dot matrix, diamond, hexagon and
+            more, adjust the pixel gap, and recolor every pixel in one click.
+        </li>
+        <li>
+            <strong>Fine tune by hand.</strong>
+            Use the pencil, eraser, fill bucket and color picker to add icons,
+            outlines or extra details.
+        </li>
+        <li>
+            <strong>Download.</strong>
+            Export a transparent PNG at 1 to 64 pixels per cell, or an SVG
+            that stays sharp at any size.
+        </li>
+    </ol>
+
+    <h2>10 pixel styles for unique pixel logos</h2>
+
+    <p>
+        Every pixel can be drawn as a different shape, so the same text can
+        look like a classic video game title, an LED scoreboard or a
+        modern geometric mark.
+    </p>
+
+    <ul class="style-grid">
+        <li><strong>Classic Square</strong>: traditional 8-bit pixels</li>
+        <li><strong>Rounded Square</strong>: soft corners for a friendly look</li>
+        <li><strong>Soft Rounded</strong>: pill-like, playful blocks</li>
+        <li><strong>Dot Matrix</strong>: LED sign and printer style dots</li>
+        <li><strong>Horizontal Blocks</strong>: scanline and stripe effect</li>
+        <li><strong>Vertical Blocks</strong>: tall bar segments</li>
+        <li><strong>Diamond</strong>: rotated squares for a sparkle pattern</li>
+        <li><strong>Hexagon</strong>: honeycomb style cells</li>
+        <li><strong>Octagon</strong>: chamfered retro tiles</li>
+        <li><strong>Ring</strong>: hollow circles for a light bulb marquee</li>
+    </ul>
+
+    <h2>Features</h2>
+
+    <ul>
+        <li><strong>Text to pixel art</strong> with 7 fonts and 5 density levels, from Extra Low to Extra High</li>
+        <li><strong>Drawing tools</strong>: pencil, eraser, flood fill and color picker, with 1, 2 x 2, 3 x 3 and 5 x 5 brush sizes</li>
+        <li><strong>Custom grid</strong> from 1 to 128 columns and rows, with square, wide (2:1) or tall (1:2) cells</li>
+        <li><strong>Color palette</strong> of 18 swatches plus a full color picker and one-click recolor</li>
+        <li><strong>Undo and redo</strong> for up to 60 steps</li>
+        <li><strong>Transparent PNG export</strong> at 1, 8, 16, 32 or 64 pixels per cell</li>
+        <li><strong>SVG export</strong> for a vector pixel logo that scales without blurring</li>
+        <li><strong>Crop transparent edges</strong> to remove empty space automatically</li>
+        <li><strong>Private by design</strong>: everything runs in your browser</li>
+    </ul>
+
+    <h3>Keyboard shortcuts</h3>
+
+    <p>
+        <kbd>B</kbd> pencil, <kbd>E</kbd> eraser, <kbd>F</kbd> fill,
+        <kbd>I</kbd> color picker, <kbd>G</kbd> toggle grid,
+        <kbd>Ctrl</kbd> + <kbd>Z</kbd> undo, <kbd>Ctrl</kbd> + <kbd>Y</kbd>
+        or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> redo.
+    </p>
+
+    <h2>What can you make with it?</h2>
+
+    <ul>
+        <li>Pixel art logos for indie games, gaming channels and esports teams</li>
+        <li>Retro 8-bit text for YouTube thumbnails, Twitch overlays and stream banners</li>
+        <li>Discord server icons, emojis and profile pictures</li>
+        <li>Favicons and app icons for websites</li>
+        <li>Dot matrix and LED style headings for posters and merch</li>
+        <li>Pixel fonts and title screens for game prototypes</li>
+    </ul>
+
+    <h2>Frequently asked questions</h2>
+
+    <details>
+        <summary>Is Pixel Studio free?</summary>
+        <p>Yes. Pixel Studio is free to use with no sign up, no watermark and no download limits.</p>
+    </details>
+
+    <details>
+        <summary>How do I turn text into pixel art?</summary>
+        <p>Type your text in the Text to Pixel Art box, choose a font style and pixel density, then click Generate Pixel Text. You can then edit the result with the drawing tools and download it as PNG or SVG.</p>
+    </details>
+
+    <details>
+        <summary>Can I download a pixel art logo with a transparent background?</summary>
+        <p>Yes. Both PNG and SVG exports have transparent backgrounds, and grid lines are never included. Turn on Crop transparent edges to remove empty space around your design.</p>
+    </details>
+
+    <details>
+        <summary>Should I export PNG or SVG?</summary>
+        <p>Use SVG when you need a logo that scales to any size without blurring, such as for print or websites. Use PNG for social media, games, chat apps and anywhere that needs a regular image file. PNG resolution can be set from 1 to 64 pixels per cell.</p>
+    </details>
+
+    <details>
+        <summary>Are my designs uploaded to a server?</summary>
+        <p>No. Pixel Studio runs entirely in your browser. Your text and artwork are processed on your device and are not sent anywhere.</p>
+    </details>
+
+    <details>
+        <summary>Does Pixel Studio work on mobile?</summary>
+        <p>Yes. The editor adapts to phones and tablets, and you can draw on the canvas with touch.</p>
+    </details>
+
+</article>
+
+<footer class="site-footer">
+    All rights reserved
+    <span class="sep">|</span>
+    &copy; <span id="year">2026</span>
+    <span class="sep">|</span>
+    By <a href="https://x.com/haxoranix" target="_blank" rel="noopener">Haxoranix</a>
+    <span class="sep">|</span>
+    <a href="https://hostcodelab.com" target="_blank" rel="noopener">Hostcode</a>
+</footer>
 
 <script>
 'use strict';
@@ -2238,6 +2649,14 @@ if ('ResizeObserver' in window) {
 /* =================================
    INITIALIZE
 ================================= */
+
+$('year').textContent = new Date().getFullYear();
+
+document.querySelector('.cta').addEventListener('click', e => {
+    e.preventDefault();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+    $('textInput').focus({preventScroll: true});
+});
 
 setColor($('color').value);
 
