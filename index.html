@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Studio - Pixel Art & Text Generator</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #101114;
+    --panel: #191b20;
+    --border: #30333b;
+    --text: #f4f5f7;
+    --muted: #999eaa;
+    --accent: #bbf36a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 system-ui, sans-serif;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button,
+select,
+input[type="number"],
+input[type="text"] {
+    background: #24272e;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 12px;
+}
+
+button {
+    cursor: pointer;
+    font-weight: 600;
+    transition: background .15s, border-color .15s;
+}
+
+button:hover:not(:disabled) {
+    border-color: var(--muted);
+}
+
+button:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+button.active,
+button.primary {
+    background: var(--accent);
+    color: #17200b;
+    border-color: var(--accent);
+}
+
+button.primary:hover {
+    background: #c9ff80;
+}
+
+header {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    flex-wrap: wrap;
+    gap: 15px;
+    z-index: 10;
+}
+
+h1 {
+    font-size: 22px;
+    margin: 0;
+    letter-spacing: -.7px;
+}
+
+h2 {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin: 0 0 12px;
+}
+
+.muted {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+main {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Independently scrollable sidebar */
+
+aside {
+    background: var(--panel);
+    padding: 20px;
+    border-right: 1px solid var(--border);
+    min-height: 0;
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #41454e transparent;
+}
+
+section {
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+section:last-child {
+    border: 0;
+    margin-bottom: 0;
+    padding-bottom: 10px;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 9px 0 5px;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+    width: 100%;
+    min-width: 0;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+}
+
+input[type="checkbox"] {
+    accent-color: var(--accent);
+}
+
+.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+}
+
+.two > * {
+    min-width: 0;
+}
+
+.full {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* Fixed workspace layout */
+
+.work {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Canvas starts immediately below toolbar */
+
+.stage {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    padding: 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    background: #15171c;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #41454e transparent;
+}
+
+.board {
+    flex-shrink: 0;
+    max-width: 100%;
+    border: 1px solid #62656d;
+    background-color: #eeeeee;
+    background-image: conic-gradient(
+        #d7d7d7 25%,
+        #eeeeee 0 50%,
+        #d7d7d7 0 75%,
+        #eeeeee 0
+    );
+    background-size: 20px 20px;
+    box-shadow: 0 8px 30px #0004;
+    line-height: 0;
+}
+
+canvas {
+    display: block;
+    height: auto;
+    max-width: 100%;
+    touch-action: none;
+    cursor: crosshair;
+}
+
+.color-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+input[type="color"] {
+    width: 45px;
+    height: 38px;
+    background: #24272e;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 3px;
+}
+
+.palette {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.swatch {
+    height: 28px;
+    padding: 0;
+    border: 1px solid #ffffff20;
+    border-radius: 5px;
+}
+
+.swatch.selected {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+
+.style-preview {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    padding: 18px;
+    background: #101114;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    margin-top: 10px;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--text);
+}
+
+#notice {
+    color: var(--accent);
+    font-size: 12px;
+}
+
+/* Mobile layout */
+
+@media (max-width: 760px) {
+
+    body {
+        height: auto;
+        min-height: 100dvh;
+        overflow: auto;
+    }
+
+    header {
+        position: sticky;
+        top: 0;
+        padding: 14px;
+    }
+
+    main {
+        display: flex;
+        flex-direction: column;
+        overflow: visible;
+    }
+
+    aside {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+        padding: 14px;
+        overflow: visible;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    section {
+        margin-bottom: 0;
+    }
+
+    .work {
+        order: -1;
+        padding: 12px;
+        overflow: visible;
+    }
+
+    .stage {
+        flex: none;
+        min-height: 260px;
+        padding: 10px;
+    }
+
+    .footer {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 420px) {
+
+    aside {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>Pixel Studio</h1>
+        <div class="muted">
+            Pixel Art Editor & Text Generator
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <button id="downloadSvg">
+            Download SVG
+        </button>
+
+        <button id="downloadPng" class="primary">
+            Download PNG
+        </button>
+    </div>
+</header>
+
+<main>
+
+<aside>
+
+    <!-- Text Generator -->
+
+    <section>
+        <h2>Text to Pixel Art</h2>
+
+        <label for="textInput">Enter your text</label>
+
+        <input
+            id="textInput"
+            type="text"
+            placeholder="Type anything..."
+            maxlength="60"
+        >
+
+        <label for="fontSelect">Font style</label>
+
+        <select id="fontSelect">
+            <option value="0">Bold Sans</option>
+            <option value="1">Regular Sans</option>
+            <option value="2">Bold Monospace</option>
+            <option value="3">Regular Monospace</option>
+            <option value="4">Bold Serif</option>
+            <option value="5">Italic Serif</option>
+            <option value="6">Heavy Display</option>
+        </select>
+
+        <label for="density">Pixel density</label>
+
+        <select id="density">
+            <option value="8">Extra Low - 8</option>
+            <option value="12" selected>Low - 12</option>
+            <option value="18">Medium - 18</option>
+            <option value="28">High - 28</option>
+            <option value="40">Extra High - 40</option>
+            <option value="custom">Use current grid</option>
+        </select>
+
+        <button id="generateText" class="primary full">
+            Generate Pixel Text
+        </button>
+
+        <button id="nextVariation" class="full">
+            Next Text Variation
+        </button>
+
+        <p class="muted">
+            Generated text can be edited with all drawing tools.
+        </p>
+    </section>
+
+    <!-- Pixel Style -->
+
+    <section>
+        <h2>Pixel Style</h2>
+
+        <select id="pixelStyle">
+            <option value="0">Classic Square</option>
+            <option value="1">Rounded Square</option>
+            <option value="2">Soft Rounded</option>
+            <option value="3">Dot Matrix</option>
+            <option value="4">Horizontal Blocks</option>
+            <option value="5">Vertical Blocks</option>
+            <option value="6">Diamond</option>
+            <option value="7">Hexagon</option>
+            <option value="8">Octagon</option>
+            <option value="9">Ring</option>
+        </select>
+
+        <div class="style-preview" id="stylePreview"></div>
+
+        <button id="nextStyle" class="full">
+            Next Pixel Style
+        </button>
+
+        <label for="gap">
+            Pixel gap: <span id="gapValue">0</span>%
+        </label>
+
+        <input
+            type="range"
+            id="gap"
+            min="0"
+            max="70"
+            value="0"
+        >
+    </section>
+
+    <!-- Drawing Tools -->
+
+    <section>
+        <h2>Drawing Tools</h2>
+
+        <div class="two">
+            <button data-tool="draw" class="active">
+                Pencil
+            </button>
+
+            <button data-tool="erase">
+                Eraser
+            </button>
+
+            <button data-tool="fill">
+                Fill
+            </button>
+
+            <button data-tool="pick">
+                Picker
+            </button>
+        </div>
+
+        <label for="brush">Brush size</label>
+
+        <select id="brush">
+            <option value="1">1 block</option>
+            <option value="2">2 x 2 blocks</option>
+            <option value="3">3 x 3 blocks</option>
+            <option value="5">5 x 5 blocks</option>
+        </select>
+    </section>
+
+    <!-- Colors -->
+
+    <section>
+        <h2>Color</h2>
+
+        <div class="color-row">
+            <input
+                type="color"
+                id="color"
+                value="#202124"
+                aria-label="Drawing color"
+            >
+
+            <strong id="hex">#202124</strong>
+        </div>
+
+        <div id="palette" class="palette"></div>
+
+        <button id="recolor" class="full">
+            Recolor All Pixels
+        </button>
+    </section>
+
+    <!-- Canvas Settings -->
+
+    <section>
+        <h2>Canvas Settings</h2>
+
+        <div class="two">
+            <div>
+                <label for="cols">Columns</label>
+
+                <input
+                    type="number"
+                    id="cols"
+                    min="1"
+                    max="128"
+                    value="24"
+                >
+            </div>
+
+            <div>
+                <label for="rows">Rows</label>
+
+                <input
+                    type="number"
+                    id="rows"
+                    min="1"
+                    max="128"
+                    value="24"
+                >
+            </div>
+        </div>
+
+        <label for="aspect">Cell aspect ratio</label>
+
+        <select id="aspect">
+            <option value="1">Square (1:1)</option>
+            <option value="2">Wide (2:1)</option>
+            <option value="0.5">Tall (1:2)</option>
+        </select>
+
+        <button id="resize" class="full">
+            Apply Grid Settings
+        </button>
+    </section>
+
+    <!-- Export Settings -->
+
+    <section>
+        <h2>Export Settings</h2>
+
+        <label for="scale">PNG resolution per cell</label>
+
+        <select id="scale">
+            <option value="1">1 px</option>
+            <option value="8">8 px</option>
+            <option value="16">16 px</option>
+            <option value="32" selected>32 px</option>
+            <option value="64">64 px</option>
+        </select>
+
+        <label class="toggle" style="margin-top:12px">
+            <input type="checkbox" id="crop">
+            Crop transparent edges
+        </label>
+
+        <p class="muted" id="exportSize"></p>
+
+        <p class="muted">
+            SVG and PNG exports have transparent backgrounds.
+            Grid lines are not exported.
+        </p>
+    </section>
+
+</aside>
+
+<!-- Drawing Workspace -->
+
+<div class="work">
+
+    <div class="toolbar">
+        <button id="undo" disabled>Undo</button>
+        <button id="redo" disabled>Redo</button>
+        <button id="clear">Clear</button>
+
+        <div style="flex:1"></div>
+
+        <label class="toggle">
+            <input type="checkbox" id="grid" checked>
+            Show grid
+        </label>
+    </div>
+
+    <div class="stage" id="stage">
+        <div class="board">
+            <canvas
+                id="canvas"
+                aria-label="Pixel drawing canvas"
+            ></canvas>
+        </div>
+    </div>
+
+    <div class="footer">
+        <span class="muted" id="status"></span>
+
+        <span id="notice" role="status"></span>
+
+        <span class="muted">
+            Click and drag to draw
+        </span>
+    </div>
+
+</div>
+
+</main>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+
+const canvas = $('canvas');
+const ctx = canvas.getContext('2d');
+
+let cols = 24;
+let rows = 24;
+let aspect = 1;
+
+let pixels = Array(cols * rows).fill(null);
+
+let tool = 'draw';
+let style = 0;
+let gap = 0;
+
+let history = [];
+let future = [];
+
+let drawing = false;
+let activePointer = null;
+let lastPoint = null;
+let strokeChanged = false;
+
+let variationIndex = -1;
+
+const fonts = [
+    '700 100px Arial, sans-serif',
+    '400 100px Arial, sans-serif',
+    '700 100px "Courier New", monospace',
+    '400 100px "Courier New", monospace',
+    '700 100px Georgia, serif',
+    'italic 700 100px Georgia, serif',
+    '900 100px Impact, Arial, sans-serif'
+];
+
+const styleGaps = [
+    0, 8, 12, 20, 10,
+    10, 12, 8, 8, 15
+];
+
+const variations = [
+    {font: 0, density: 8},
+    {font: 2, density: 8},
+    {font: 6, density: 12},
+    {font: 4, density: 12},
+    {font: 3, density: 18},
+    {font: 5, density: 18},
+    {font: 1, density: 28},
+    {font: 6, density: 40}
+];
+
+const colors = [
+    '#202124', '#ffffff',
+    '#64748b', '#ef4444',
+    '#f97316', '#eab308',
+    '#22c55e', '#14b8a6',
+    '#06b6d4', '#3b82f6',
+    '#8b5cf6', '#ec4899',
+    '#f472b6', '#7c3aed',
+    '#1e3a8a', '#166534',
+    '#854d0e', '#7f1d1d'
+];
+
+function notify(message) {
+    $('notice').textContent = message;
+}
+
+/* =================================
+   HISTORY
+================================= */
+
+function snapshot() {
+    return {
+        cols,
+        rows,
+        aspect,
+        style,
+        gap,
+        font: $('fontSelect').value,
+        density: $('density').value,
+        variationIndex,
+        pixels: pixels.slice()
+    };
+}
+
+function remember() {
+    history.push(snapshot());
+
+    if (history.length > 60) {
+        history.shift();
+    }
+
+    future = [];
+
+    updateHistoryButtons();
+}
+
+function restore(state) {
+    cols = state.cols;
+    rows = state.rows;
+    aspect = state.aspect;
+    style = state.style;
+    gap = state.gap;
+
+    variationIndex = state.variationIndex;
+
+    $('fontSelect').value = state.font;
+    $('density').value = state.density;
+
+    pixels = state.pixels.slice();
+
+    syncControls();
+    render();
+    updateHistoryButtons();
+}
+
+function updateHistoryButtons() {
+    $('undo').disabled = !history.length;
+    $('redo').disabled = !future.length;
+}
+
+function undo() {
+    if (!history.length) return;
+
+    future.push(snapshot());
+
+    restore(history.pop());
+
+    notify('Undo applied.');
+}
+
+function redo() {
+    if (!future.length) return;
+
+    history.push(snapshot());
+
+    restore(future.pop());
+
+    notify('Redo applied.');
+}
+
+/* =================================
+   PIXEL GEOMETRY
+================================= */
+
+function cellSize(base) {
+    return [
+        base * Math.max(1, aspect),
+        base * Math.max(1, 1 / aspect)
+    ];
+}
+
+function rectanglePath(x, y, w, h) {
+    return `
+        M${x},${y}
+        H${x + w}
+        V${y + h}
+        H${x}
+        Z
+    `;
+}
+
+function roundedPath(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+
+    return `
+        M${x + r},${y}
+        H${x + w - r}
+        Q${x + w},${y} ${x + w},${y + r}
+        V${y + h - r}
+        Q${x + w},${y + h} ${x + w - r},${y + h}
+        H${x + r}
+        Q${x},${y + h} ${x},${y + h - r}
+        V${y + r}
+        Q${x},${y} ${x + r},${y}
+        Z
+    `;
+}
+
+function ellipsePath(cx, cy, rx, ry) {
+    return `
+        M${cx - rx},${cy}
+        A${rx},${ry} 0 1 0 ${cx + rx},${cy}
+        A${rx},${ry} 0 1 0 ${cx - rx},${cy}
+        Z
+    `;
+}
+
+function polygonPath(points) {
+    return points.map(
+        (p, i) => `${i ? 'L' : 'M'}${p[0]},${p[1]}`
+    ).join(' ') + 'Z';
+}
+
+function pixelPath(x, y, w, h) {
+    const gx = w * gap / 200;
+    const gy = h * gap / 200;
+
+    x += gx;
+    y += gy;
+
+    w -= gx * 2;
+    h -= gy * 2;
+
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+
+    const min = Math.min(w, h);
+
+    switch (style) {
+
+        case 0:
+            return rectanglePath(x, y, w, h);
+
+        case 1:
+            return roundedPath(
+                x, y, w, h, min * .18
+            );
+
+        case 2:
+            return roundedPath(
+                x, y, w, h, min * .38
+            );
+
+        case 3:
+            return ellipsePath(
+                cx, cy, min / 2, min / 2
+            );
+
+        case 4:
+            return roundedPath(
+                x,
+                cy - h * .28,
+                w,
+                h * .56,
+                min * .06
+            );
+
+        case 5:
+            return roundedPath(
+                cx - w * .28,
+                y,
+                w * .56,
+                h,
+                min * .06
+            );
+
+        case 6:
+            return polygonPath([
+                [cx, y],
+                [x + w, cy],
+                [cx, y + h],
+                [x, cy]
+            ]);
+
+        case 7:
+            return polygonPath([
+                [x + w * .25, y],
+                [x + w * .75, y],
+                [x + w, cy],
+                [x + w * .75, y + h],
+                [x + w * .25, y + h],
+                [x, cy]
+            ]);
+
+        case 8:
+            return polygonPath([
+                [x + w * .25, y],
+                [x + w * .75, y],
+                [x + w, y + h * .25],
+                [x + w, y + h * .75],
+                [x + w * .75, y + h],
+                [x + w * .25, y + h],
+                [x, y + h * .75],
+                [x, y + h * .25]
+            ]);
+
+        case 9:
+            return (
+                ellipsePath(
+                    cx, cy, min / 2, min / 2
+                ) +
+                ellipsePath(
+                    cx, cy, min * .25, min * .25
+                )
+            );
+
+        default:
+            return rectanglePath(x, y, w, h);
+    }
+}
+
+/* =================================
+   PIXEL STYLE CONTROLS
+================================= */
+
+function setStyle(value) {
+    if (value === style) return;
+
+    remember();
+
+    style = value;
+    gap = styleGaps[style];
+
+    syncControls();
+    render();
+}
+
+function renderStylePreview() {
+    const paths = [];
+
+    for (let i = 0; i < 7; i++) {
+
+        paths.push(
+            `<path
+                d="${pixelPath(i * 26, 0, 22, 22)}"
+                fill="#bbf36a"
+                fill-rule="evenodd"
+            />`
+        );
+    }
+
+    $('stylePreview').innerHTML = `
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 178 22"
+            width="100%"
+        >
+            ${paths.join('')}
+        </svg>
+    `;
+}
+
+function syncControls() {
+    $('cols').value = cols;
+    $('rows').value = rows;
+    $('aspect').value = aspect;
+    $('pixelStyle').value = style;
+    $('gap').value = gap;
+    $('gapValue').textContent = gap;
+
+    renderStylePreview();
+}
+
+$('pixelStyle').onchange = e => {
+    setStyle(Number(e.target.value));
+};
+
+$('nextStyle').onclick = () => {
+    setStyle((style + 1) % 10);
+};
+
+/* Live pixel gap preview */
+
+let gapStart = null;
+
+$('gap').addEventListener('pointerdown', () => {
+    gapStart = snapshot();
+});
+
+$('gap').oninput = e => {
+    if (!gapStart) {
+        gapStart = snapshot();
+    }
+
+    gap = Number(e.target.value);
+
+    $('gapValue').textContent = gap;
+
+    renderStylePreview();
+    render();
+};
+
+$('gap').onchange = () => {
+
+    if (gapStart && gapStart.gap !== gap) {
+
+        history.push(gapStart);
+
+        if (history.length > 60) {
+            history.shift();
+        }
+
+        future = [];
+
+        updateHistoryButtons();
+    }
+
+    gapStart = null;
+};
+
+/* =================================
+   CANVAS RENDERING
+================================= */
+
+function paintArtwork(targetCtx, base, bounds) {
+
+    const [w, h] = cellSize(base);
+
+    for (
+        let y = bounds.y;
+        y < bounds.y + bounds.h;
+        y++
+    ) {
+
+        for (
+            let x = bounds.x;
+            x < bounds.x + bounds.w;
+            x++
+        ) {
+
+            const color = pixels[y * cols + x];
+
+            if (!color) continue;
+
+            const px = (x - bounds.x) * w;
+            const py = (y - bounds.y) * h;
+
+            targetCtx.fillStyle = color;
+
+            if (style === 0 && gap === 0) {
+
+                targetCtx.fillRect(px, py, w, h);
+
+            } else {
+
+                const path = new Path2D(
+                    pixelPath(px, py, w, h)
+                );
+
+                targetCtx.fill(path, 'evenodd');
+            }
+        }
+    }
+}
+
+function render() {
+
+    const [w, h] = cellSize(24);
+
+    const width = cols * w;
+    const height = rows * h;
+
+    if (
+        canvas.width !== width ||
+        canvas.height !== height
+    ) {
+        canvas.width = width;
+        canvas.height = height;
+    }
+
+    ctx.clearRect(
+        0, 0, canvas.width, canvas.height
+    );
+
+    paintArtwork(ctx, 24, {
+        x: 0,
+        y: 0,
+        w: cols,
+        h: rows
+    });
+
+    if ($('grid').checked) {
+
+        ctx.beginPath();
+
+        ctx.strokeStyle = 'rgba(80,85,95,.4)';
+        ctx.lineWidth = 1;
+
+        for (let x = 1; x < cols; x++) {
+            ctx.moveTo(x * w + .5, 0);
+            ctx.lineTo(x * w + .5, canvas.height);
+        }
+
+        for (let y = 1; y < rows; y++) {
+            ctx.moveTo(0, y * h + .5);
+            ctx.lineTo(canvas.width, y * h + .5);
+        }
+
+        ctx.stroke();
+    }
+
+    fitCanvas();
+    updateStatus();
+}
+
+/* =================================
+   CORRECTED CANVAS SIZING
+================================= */
+
+function fitCanvas() {
+
+    const stage = $('stage');
+    const css = getComputedStyle(stage);
+
+    const horizontalPadding =
+        parseFloat(css.paddingLeft) +
+        parseFloat(css.paddingRight);
+
+    const verticalPadding =
+        parseFloat(css.paddingTop) +
+        parseFloat(css.paddingBottom);
+
+    const availableWidth = Math.max(
+        1,
+        stage.clientWidth - horizontalPadding - 4
+    );
+
+    const isMobile = window.innerWidth <= 760;
+
+    const availableHeight = isMobile
+        ? Math.max(200, window.innerHeight * .55)
+        : Math.max(
+            1,
+            stage.clientHeight - verticalPadding - 4
+        );
+
+    const scale = Math.min(
+        availableWidth / canvas.width,
+        availableHeight / canvas.height,
+        2
+    );
+
+    const displayWidth = Math.max(
+        1,
+        Math.floor(canvas.width * scale)
+    );
+
+    canvas.style.width = displayWidth + 'px';
+    canvas.style.height = 'auto';
+}
+
+function updateStatus() {
+
+    $('status').textContent =
+        `${cols} x ${rows} grid | ` +
+        `${pixels.filter(Boolean).length} painted pixels`;
+
+    const bounds = exportBounds();
+
+    const [w, h] = cellSize(
+        Number($('scale').value)
+    );
+
+    $('exportSize').textContent =
+        `PNG: ${bounds.w * w} x ${bounds.h * h} px`;
+}
+
+/* =================================
+   TEXT TO PIXEL GENERATOR
+================================= */
+
+function generateText(variation = null) {
+
+    const text = $('textInput').value.trim();
+
+    if (!text) {
+        notify('Please enter some text.');
+        return false;
+    }
+
+    remember();
+
+    if (variation !== null) {
+
+        variationIndex = variation;
+
+        $('fontSelect').value =
+            variations[variation].font;
+
+        $('density').value =
+            variations[variation].density;
+    }
+
+    const fontIndex = Number(
+        $('fontSelect').value
+    );
+
+    const temp = document.createElement('canvas');
+
+    const tc = temp.getContext('2d', {
+        willReadFrequently: true
+    });
+
+    tc.font = fonts[fontIndex];
+
+    const metrics = tc.measureText(text);
+
+    const left =
+        metrics.actualBoundingBoxLeft ?? 0;
+
+    const right =
+        metrics.actualBoundingBoxRight ??
+        metrics.width;
+
+    const ascent =
+        metrics.actualBoundingBoxAscent ?? 80;
+
+    const descent =
+        metrics.actualBoundingBoxDescent ?? 0;
+
+    const textWidth = Math.max(
+        1, left + right
+    );
+
+    const textHeight = Math.max(
+        1, ascent + descent
+    );
+
+    const density = $('density').value;
+
+    if (density !== 'custom') {
+
+        const d = Number(density);
+
+        aspect = 1;
+
+        rows = Math.min(128, d + 4);
+
+        cols = Math.max(
+            5,
+            Math.min(
+                128,
+                Math.ceil(
+                    textWidth / textHeight * d
+                ) + 4
+            )
+        );
+    }
+
+    const [cellW, cellH] = cellSize(8);
+
+    temp.width = cols * cellW;
+    temp.height = rows * cellH;
+
+    tc.font = fonts[fontIndex];
+
+    tc.fillStyle = '#000000';
+    tc.textBaseline = 'alphabetic';
+    tc.textAlign = 'left';
+
+    const paddingX = Math.min(
+        cellW * 2,
+        temp.width * .1
+    );
+
+    const paddingY = Math.min(
+        cellH * 2,
+        temp.height * .1
+    );
+
+    const availableWidth =
+        temp.width - paddingX * 2;
+
+    const availableHeight =
+        temp.height - paddingY * 2;
+
+    const fontScale = Math.min(
+        availableWidth / textWidth,
+        availableHeight / textHeight
+    );
+
+    const posX =
+        (temp.width - textWidth * fontScale) / 2 +
+        left * fontScale;
+
+    const posY =
+        (temp.height - textHeight * fontScale) / 2 +
+        ascent * fontScale;
+
+    tc.save();
+
+    tc.translate(posX, posY);
+    tc.scale(fontScale, fontScale);
+
+    tc.fillText(text, 0, 0);
+
+    tc.restore();
+
+    const data = tc.getImageData(
+        0,
+        0,
+        temp.width,
+        temp.height
+    ).data;
+
+    pixels = Array(cols * rows).fill(null);
+
+    const color = $('color').value;
+
+    for (let y = 0; y < rows; y++) {
+
+        for (let x = 0; x < cols; x++) {
+
+            let total = 0;
+
+            for (let sy = 0; sy < cellH; sy++) {
+
+                for (let sx = 0; sx < cellW; sx++) {
+
+                    const sampleX =
+                        x * cellW + sx;
+
+                    const sampleY =
+                        y * cellH + sy;
+
+                    const index = (
+                        sampleY * temp.width +
+                        sampleX
+                    ) * 4;
+
+                    total += data[index + 3];
+                }
+            }
+
+            const coverage =
+                total / (cellW * cellH * 255);
+
+            if (coverage >= .28) {
+
+                pixels[y * cols + x] = color;
+            }
+        }
+    }
+
+    syncControls();
+    render();
+
+    if (!pixels.some(Boolean)) {
+
+        notify(
+            'Text is too small for this grid. Increase pixel density.'
+        );
+
+    } else {
+
+        notify('Pixel text generated.');
+    }
+
+    return true;
+}
+
+$('generateText').onclick = () => {
+    generateText();
+};
+
+$('textInput').addEventListener('keydown', e => {
+
+    if (e.key === 'Enter') {
+
+        generateText();
+    }
+});
+
+$('nextVariation').onclick = () => {
+
+    if (!$('textInput').value.trim()) {
+
+        notify('Please enter some text.');
+
+        return;
+    }
+
+    const next =
+        (variationIndex + 1) % variations.length;
+
+    if (generateText(next)) {
+
+        notify(
+            `Text variation ${variationIndex + 1} of ` +
+            variations.length
+        );
+    }
+};
+
+/* =================================
+   COLOR MANAGEMENT
+================================= */
+
+function setColor(color) {
+
+    $('color').value = color;
+
+    $('hex').textContent = color.toUpperCase();
+
+    document.querySelectorAll('.swatch')
+        .forEach(button => {
+
+            button.classList.toggle(
+                'selected',
+                button.dataset.color ===
+                color.toLowerCase()
+            );
+        });
+}
+
+colors.forEach(color => {
+
+    const button = document.createElement('button');
+
+    button.className = 'swatch';
+
+    button.style.background = color;
+
+    button.dataset.color = color;
+
+    button.title = color;
+
+    button.setAttribute('aria-label', color);
+
+    button.onclick = () => {
+
+        setColor(color);
+    };
+
+    $('palette').appendChild(button);
+});
+
+$('color').oninput = e => {
+
+    setColor(e.target.value);
+};
+
+$('recolor').onclick = () => {
+
+    const color = $('color').value;
+
+    if (!pixels.some(p => p && p !== color)) {
+        return;
+    }
+
+    remember();
+
+    pixels = pixels.map(
+        p => p ? color : null
+    );
+
+    render();
+
+    notify('All painted pixels recolored.');
+};
+
+/* =================================
+   DRAWING TOOLS
+================================= */
+
+function setTool(value) {
+
+    tool = value;
+
+    document.querySelectorAll('[data-tool]')
+        .forEach(button => {
+
+            button.classList.toggle(
+                'active',
+                button.dataset.tool === tool
+            );
+
+            button.setAttribute(
+                'aria-pressed',
+                String(button.dataset.tool === tool)
+            );
+        });
+}
+
+document.querySelectorAll('[data-tool]')
+    .forEach(button => {
+
+        button.onclick = () => {
+
+            setTool(button.dataset.tool);
+        };
+    });
+
+function getPoint(e) {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const x = Math.floor(
+        (e.clientX - rect.left) /
+        rect.width * cols
+    );
+
+    const y = Math.floor(
+        (e.clientY - rect.top) /
+        rect.height * rows
+    );
+
+    return [
+        Math.max(0, Math.min(cols - 1, x)),
+        Math.max(0, Math.min(rows - 1, y))
+    ];
+}
+
+function changePixel(index, color) {
+
+    if (pixels[index] === color) return;
+
+    if (!strokeChanged) {
+
+        remember();
+
+        strokeChanged = true;
+    }
+
+    pixels[index] = color;
+}
+
+function stamp(x, y) {
+
+    const size = Number($('brush').value);
+
+    const offset = Math.floor((size - 1) / 2);
+
+    const color =
+        tool === 'erase' ? null : $('color').value;
+
+    for (let dy = 0; dy < size; dy++) {
+
+        for (let dx = 0; dx < size; dx++) {
+
+            const px = x + dx - offset;
+            const py = y + dy - offset;
+
+            if (
+                px >= 0 && px < cols &&
+                py >= 0 && py < rows
+            ) {
+
+                changePixel(
+                    py * cols + px,
+                    color
+                );
+            }
+        }
+    }
+}
+
+/* Continuous drawing */
+
+function drawLine(a, b) {
+
+    let [x, y] = a;
+
+    const [tx, ty] = b;
+
+    const dx = Math.abs(tx - x);
+    const dy = -Math.abs(ty - y);
+
+    const sx = x < tx ? 1 : -1;
+    const sy = y < ty ? 1 : -1;
+
+    let err = dx + dy;
+
+    while (true) {
+
+        stamp(x, y);
+
+        if (x === tx && y === ty) break;
+
+        const e = 2 * err;
+
+        if (e >= dy) {
+
+            err += dy;
+
+            x += sx;
+        }
+
+        if (e <= dx) {
+
+            err += dx;
+
+            y += sy;
+        }
+    }
+}
+
+/* Flood fill */
+
+function floodFill(x, y) {
+
+    const start = y * cols + x;
+
+    const target = pixels[start];
+
+    const color = $('color').value;
+
+    if (target === color) return;
+
+    const queue = [start];
+
+    changePixel(start, color);
+
+    for (let k = 0; k < queue.length; k++) {
+
+        const index = queue[k];
+
+        const px = index % cols;
+
+        const py = Math.floor(index / cols);
+
+        const neighbors = [
+            [px - 1, py],
+            [px + 1, py],
+            [px, py - 1],
+            [px, py + 1]
+        ];
+
+        for (const [nx, ny] of neighbors) {
+
+            if (
+                nx < 0 || nx >= cols ||
+                ny < 0 || ny >= rows
+            ) continue;
+
+            const next = ny * cols + nx;
+
+            if (pixels[next] === target) {
+
+                changePixel(next, color);
+
+                queue.push(next);
+            }
+        }
+    }
+}
+
+/* =================================
+   MOUSE AND TOUCH EVENTS
+================================= */
+
+canvas.addEventListener('pointerdown', e => {
+
+    if (drawing || e.button !== 0) return;
+
+    e.preventDefault();
+
+    strokeChanged = false;
+
+    const point = getPoint(e);
+
+    if (tool === 'pick') {
+
+        const color =
+            pixels[point[1] * cols + point[0]];
+
+        if (color) {
+
+            setColor(color);
+
+            setTool('draw');
+        }
+
+        return;
+    }
+
+    if (tool === 'fill') {
+
+        floodFill(...point);
+
+        render();
+
+        return;
+    }
+
+    drawing = true;
+
+    activePointer = e.pointerId;
+
+    lastPoint = point;
+
+    canvas.setPointerCapture(e.pointerId);
+
+    stamp(...point);
+
+    render();
+});
+
+canvas.addEventListener('pointermove', e => {
+
+    if (
+        !drawing ||
+        e.pointerId !== activePointer
+    ) return;
+
+    const point = getPoint(e);
+
+    if (
+        point[0] === lastPoint[0] &&
+        point[1] === lastPoint[1]
+    ) return;
+
+    drawLine(lastPoint, point);
+
+    lastPoint = point;
+
+    render();
+});
+
+function stopDrawing(e) {
+
+    if (e.pointerId !== activePointer) return;
+
+    drawing = false;
+
+    activePointer = null;
+
+    lastPoint = null;
+}
+
+canvas.addEventListener(
+    'pointerup',
+    stopDrawing
+);
+
+canvas.addEventListener(
+    'pointercancel',
+    stopDrawing
+);
+
+canvas.addEventListener(
+    'lostpointercapture',
+    stopDrawing
+);
+
+/* =================================
+   GRID SETTINGS
+================================= */
+
+$('resize').onclick = () => {
+
+    const nc = Number($('cols').value);
+
+    const nr = Number($('rows').value);
+
+    const na = Number($('aspect').value);
+
+    if (
+        !Number.isInteger(nc) ||
+        !Number.isInteger(nr) ||
+        nc < 1 || nc > 128 ||
+        nr < 1 || nr > 128
+    ) {
+
+        notify(
+            'Grid size must be between 1 and 128.'
+        );
+
+        return;
+    }
+
+    if (
+        nc === cols &&
+        nr === rows &&
+        na === aspect
+    ) return;
+
+    remember();
+
+    const next = Array(nc * nr).fill(null);
+
+    for (
+        let y = 0;
+        y < Math.min(rows, nr);
+        y++
+    ) {
+
+        for (
+            let x = 0;
+            x < Math.min(cols, nc);
+            x++
+        ) {
+
+            next[y * nc + x] =
+                pixels[y * cols + x];
+        }
+    }
+
+    cols = nc;
+    rows = nr;
+    aspect = na;
+
+    pixels = next;
+
+    syncControls();
+
+    render();
+
+    notify('Grid updated.');
+};
+
+/* =================================
+   EXPORT BOUNDS
+================================= */
+
+function exportBounds() {
+
+    const full = {
+        x: 0,
+        y: 0,
+        w: cols,
+        h: rows
+    };
+
+    if (!$('crop').checked) return full;
+
+    let minX = cols;
+    let minY = rows;
+    let maxX = -1;
+    let maxY = -1;
+
+    for (let i = 0; i < pixels.length; i++) {
+
+        if (!pixels[i]) continue;
+
+        const x = i % cols;
+
+        const y = Math.floor(i / cols);
+
+        minX = Math.min(minX, x);
+
+        minY = Math.min(minY, y);
+
+        maxX = Math.max(maxX, x);
+
+        maxY = Math.max(maxY, y);
+    }
+
+    if (maxX === -1) return full;
+
+    return {
+        x: minX,
+        y: minY,
+        w: maxX - minX + 1,
+        h: maxY - minY + 1
+    };
+}
+
+/* =================================
+   DOWNLOAD HELPER
+================================= */
+
+function download(blob, filename) {
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+
+    link.href = url;
+
+    link.download = filename;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(() => {
+
+        URL.revokeObjectURL(url);
+
+    }, 1000);
+}
+
+function exportFilename(extension) {
+
+    const text = $('textInput').value.trim();
+
+    const slug = text
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 50);
+
+    return (
+        slug || 'pixel-studio'
+    ) + '.' + extension;
+}
+
+/* =================================
+   SVG EXPORT
+================================= */
+
+$('downloadSvg').onclick = () => {
+
+    if (!pixels.some(Boolean)) {
+
+        notify('Draw or generate something first.');
+
+        return;
+    }
+
+    const bounds = exportBounds();
+
+    const [w, h] = cellSize(24);
+
+    const paths = [];
+
+    for (
+        let y = bounds.y;
+        y < bounds.y + bounds.h;
+        y++
+    ) {
+
+        for (
+            let x = bounds.x;
+            x < bounds.x + bounds.w;
+            x++
+        ) {
+
+            const color = pixels[y * cols + x];
+
+            if (!color) continue;
+
+            const px = (x - bounds.x) * w;
+
+            const py = (y - bounds.y) * h;
+
+            if (style === 0 && gap === 0) {
+
+                paths.push(
+                    `<rect
+                        x="${px}"
+                        y="${py}"
+                        width="${w}"
+                        height="${h}"
+                        fill="${color}"
+                    />`
+                );
+
+            } else {
+
+                const path = pixelPath(
+                    px, py, w, h
+                );
+
+                paths.push(
+                    `<path
+                        d="${path}"
+                        fill="${color}"
+                        fill-rule="evenodd"
+                    />`
+                );
+            }
+        }
+    }
+
+    const width = bounds.w * w;
+
+    const height = bounds.h * h;
+
+    const crisp =
+        style === 0 && gap === 0
+            ? 'shape-rendering="crispEdges"'
+            : '';
+
+    const svg = `
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="${width}"
+            height="${height}"
+            viewBox="0 0 ${width} ${height}"
+            ${crisp}
+        >
+            ${paths.join('')}
+        </svg>
+    `;
+
+    download(
+        new Blob([svg], {
+            type: 'image/svg+xml'
+        }),
+        exportFilename('svg')
+    );
+
+    notify('SVG exported.');
+};
+
+/* =================================
+   TRANSPARENT PNG EXPORT
+================================= */
+
+$('downloadPng').onclick = () => {
+
+    if (!pixels.some(Boolean)) {
+
+        notify('Draw or generate something first.');
+
+        return;
+    }
+
+    const bounds = exportBounds();
+
+    const scale = Number($('scale').value);
+
+    const [w, h] = cellSize(scale);
+
+    const width = bounds.w * w;
+
+    const height = bounds.h * h;
+
+    if (
+        width > 8192 ||
+        height > 8192 ||
+        width * height > 33554432
+    ) {
+
+        notify(
+            'Choose a smaller PNG resolution.'
+        );
+
+        return;
+    }
+
+    const output = document.createElement('canvas');
+
+    output.width = width;
+
+    output.height = height;
+
+    const outputCtx = output.getContext('2d');
+
+    outputCtx.clearRect(
+        0, 0, width, height
+    );
+
+    paintArtwork(
+        outputCtx,
+        scale,
+        bounds
+    );
+
+    output.toBlob(blob => {
+
+        if (!blob) {
+
+            notify('PNG export failed.');
+
+            return;
+        }
+
+        download(
+            blob,
+            exportFilename('png')
+        );
+
+        notify('Transparent PNG exported.');
+
+    }, 'image/png');
+};
+
+/* =================================
+   TOOLBAR ACTIONS
+================================= */
+
+$('undo').onclick = undo;
+
+$('redo').onclick = redo;
+
+$('clear').onclick = () => {
+
+    if (!pixels.some(Boolean)) return;
+
+    remember();
+
+    pixels.fill(null);
+
+    render();
+
+    notify('Canvas cleared.');
+};
+
+$('grid').onchange = render;
+
+$('scale').onchange = updateStatus;
+
+$('crop').onchange = updateStatus;
+
+/* =================================
+   KEYBOARD SHORTCUTS
+================================= */
+
+window.addEventListener('keydown', e => {
+
+    if (
+        ['INPUT', 'SELECT', 'TEXTAREA']
+        .includes(document.activeElement.tagName)
+    ) return;
+
+    if (e.ctrlKey || e.metaKey) {
+
+        if (e.key.toLowerCase() === 'z') {
+
+            e.preventDefault();
+
+            e.shiftKey ? redo() : undo();
+
+        } else if (
+            e.key.toLowerCase() === 'y'
+        ) {
+
+            e.preventDefault();
+
+            redo();
+        }
+
+        return;
+    }
+
+    switch (e.key.toLowerCase()) {
+
+        case 'b':
+            setTool('draw');
+            break;
+
+        case 'e':
+            setTool('erase');
+            break;
+
+        case 'f':
+            setTool('fill');
+            break;
+
+        case 'i':
+            setTool('pick');
+            break;
+
+        case 'g':
+            $('grid').checked = !$('grid').checked;
+            render();
+            break;
+    }
+});
+
+/* =================================
+   RESPONSIVE WORKSPACE
+================================= */
+
+let resizeFrame = null;
+
+function scheduleFit() {
+
+    if (resizeFrame !== null) {
+
+        cancelAnimationFrame(resizeFrame);
+    }
+
+    resizeFrame = requestAnimationFrame(() => {
+
+        fitCanvas();
+
+        resizeFrame = null;
+    });
+}
+
+window.addEventListener(
+    'resize',
+    scheduleFit
+);
+
+if ('ResizeObserver' in window) {
+
+    const workspaceObserver =
+        new ResizeObserver(scheduleFit);
+
+    workspaceObserver.observe(
+        document.querySelector('.work')
+    );
+}
+
+/* =================================
+   INITIALIZE
+================================= */
+
+setColor($('color').value);
+
+setTool('draw');
+
+syncControls();
+
+render();
+
+updateHistoryButtons();
+
+scheduleFit();
+
+</script>
+
+</body>
+</html>
